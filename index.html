@@ -73,5 +73,62 @@
   }
 </script>
 <script id="drv-bridge">(function(){var CID='1092066428890-khhmdb527vvsr7oo6jc2mvn56lcvs8t2.apps.googleusercontent.com',SC='https://www.googleapis.com/auth/drive.file';var tok='',exp=0,mail='',pend=null;function ok(o){return /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(o||'');}function send(w,o){try{w.postMessage(o,'*');}catch(e){}}function fin(o){if(!pend)return;var p=pend;pend=null;o.t='drv-r';o.id=p.id;send(p.src,o);}function valid(){return tok&&Date.now()<exp;}function ov(){var d=document.getElementById('drv-ov');if(d)return d;d=document.createElement('div');d.id='drv-ov';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:none;align-items:center;justify-content:center;font-family:sans-serif;direction:rtl';var b=document.createElement('div');b.style.cssText='background:#fff;color:#222;border-radius:16px;padding:20px;max-width:320px;width:86%;text-align:center;line-height:1.7';var m=document.createElement('div');m.id='drv-m';m.style.cssText='font-size:15px;margin-bottom:8px';var a=document.createElement('div');a.id='drv-a';a.style.cssText='font-size:13px;color:#666;margin-bottom:12px;direction:ltr';function btn(id,t,c){var x=document.createElement('button');x.id=id;x.textContent=t;x.style.cssText='display:block;width:100%;margin:6px 0;padding:11px;border:0;border-radius:10px;font-size:15px;cursor:pointer;background:'+c+';color:'+(c==='#eee'?'#333':'#fff');return x;}var g=btn('drv-go','متابعة بحساب Google','#1a73e8'),s=btn('drv-sw','🔁 تبديل الحساب','#eee'),x=btn('drv-x','إلغاء','#eee');b.appendChild(m);b.appendChild(a);b.appendChild(g);b.appendChild(s);b.appendChild(x);d.appendChild(b);document.body.appendChild(d);g.onclick=function(){auth(false);};s.onclick=function(){auth(true);};x.onclick=function(){d.style.display='none';fin({error:'تم الإلغاء'});};return d;}function show(msg){var d=ov();document.getElementById('drv-m').textContent=msg;document.getElementById('drv-a').textContent=mail?mail:'';d.style.display='flex';}function hide(){var d=document.getElementById('drv-ov');if(d)d.style.display='none';}function gsi(cb){if(window.google&&google.accounts&&google.accounts.oauth2)return cb();var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=cb;s.onerror=function(){hide();fin({error:'تعذر تحميل خدمة Google'});};document.head.appendChild(s);}function api(u,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+tok},opt.headers||{});return fetch(u,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j;});});}function who(cb){api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(function(j){mail=j.user&&j.user.emailAddress||'';cb();}).catch(function(){mail='';cb();});}function auth(pick){gsi(function(){var c=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SC,prompt:pick?'select_account':'',callback:function(r){if(r.error){hide();fin({error:'لم يتم الإذن: '+r.error});return;}tok=r.access_token;exp=Date.now()+(Number(r.expires_in||3600)-60)*1000;who(function(){hide();if(pend&&pend.op==='save')run();else fin({ok:true,mail:mail});});},error_callback:function(e){hide();fin({error:'تعذر فتح نافذة Google (قد تكون محجوبة)'});}});c.requestAccessToken();});}function q(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}function folder(n,par){return api('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='"+q(n)+"' and mimeType='application/vnd.google-apps.folder' and '"+par+"' in parents and trashed=false")+'&fields=files(id)&spaces=drive').then(function(j){if(j.files&&j.files.length)return j.files[0].id;return api('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,mimeType:'application/vnd.google-apps.folder',parents:[par]})}).then(function(r){return r.id;});});}function chain(p,i,par){if(i>=p.length)return Promise.resolve(par);return folder(p[i],par).then(function(id){return chain(p,i+1,id);});}function upload(par,name,b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var meta=new Blob([JSON.stringify({name:name,parents:[par]})],{type:'application/json'});var f=new FormData();f.append('metadata',meta);f.append('file',new Blob([u],{type:'application/pdf'}));return api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',{method:'POST',body:f});}function run(){var p=pend;var path=(Array.isArray(p.path)?p.path:[]).slice(0,4).map(function(x){return String(x).replace(/[\\\/:*?"<>|]/g,' ').trim().slice(0,80);}).filter(Boolean);if(!path.length)path=['Engoria'];var name=String(p.name||'file').replace(/[\\\/:*?"<>|]/g,' ').trim().slice(0,120)||'file';if(!/\.pdf$/i.test(name))name+='.pdf';chain(path,0,'root').then(function(par){return upload(par,name,String(p.b64||'').replace(/^data:[^,]*,/,''));}).then(function(r){fin({ok:true,mail:mail,folder:path.join(' / '),name:name,url:r.webViewLink||''});}).catch(function(e){fin({error:'تعذر الحفظ في Drive: '+(e&&e.message||e)});});}window.addEventListener('message',function(e){if(!ok(e.origin))return;var d=e.data;if(!d||d.t!=='drv')return;if(pend&&d.op!=='status'){send(e.source,{t:'drv-r',id:d.id,error:'عملية أخرى قيد التنفيذ'});return;}if(d.op==='status'){send(e.source,{t:'drv-r',id:d.id,ok:true,mail:valid()?mail:''});return;}pend={id:d.id,src:e.source,op:d.op,path:d.path,name:d.name,b64:d.b64};if(d.op==='switch'){show('اختر حساب Google الذي تريد الحفظ فيه');return;}if(d.op==='save'){if(valid()){run();}else show('للحفظ في Drive الخاص بك، تابع بحسابك في Google');return;}fin({error:'عملية غير معروفة'});});})();</script>
+<script id="read-bridge">(function(){
+function okOrigin(o){return /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(o||'')}
+var ov=null,src=null,rc=null,on=false,fin=false,best='',pool=[],words=[],TXT='';
+var FUNC={a:1,an:1,the:1,is:1,are:1,am:1,and:1,we:1,can:1,of:1,to:1,'in':1,on:1,at:1,it:1,he:1,she:1,or:1,but:1,have:1,has:1,'do':1,not:1,be:1,i:1,you:1,they:1,my:1,your:1,our:1,his:1,her:1,was:1,were:1};
+function reply(o){try{if(src)src.postMessage(o,'*')}catch(e){}}
+function norm(s){return String(s).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean)}
+function cw(w){return String(w).toLowerCase().replace(/[^a-z']/g,'')}
+function stem(w){return w.replace(/ies$/,'y').replace(/(es|s|ed|ing)$/,'')}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function sim(a,b){var L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:1}
+function hit(w,t){if(t===w)return true;var a=stem(w),b=stem(t);if(a===b&&a.length>2)return true;if(w.length<4||t.length<4)return false;return sim(t,w)>=.72}
+function evaluate(ws,hyp,extra){
+  var all=norm(hyp);(extra||[]).forEach(function(p){norm(p).forEach(function(t){all.push(t)})});
+  if(!all.length)return null;
+  var okf=ws.map(function(w){var c=cw(w);if(!c)return true;return all.some(function(t){return hit(c,t)})});
+  var ok2=okf.map(function(o,i){if(o)return true;var c=cw(ws[i]);if(!FUNC[c])return false;var p=i>0?okf[i-1]:true,n=i<ws.length-1?okf[i+1]:true;return p||n});
+  var cnt=0,bad=[];ok2.forEach(function(o,i){if(o)cnt++;else bad.push(cw(ws[i]))});
+  var pc=Math.round(cnt/ws.length*100);
+  return {pc:pc,sc:Math.round(pc/10),ok:ok2,bad:bad}}
+function speak(t,r){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r||.8;speechSynthesis.speak(u)}catch(e){}}
+function $(i){return document.getElementById(i)}
+function msg(t){var m=$('rdm');if(m)m.textContent=t}
+function setBtn(){var b=$('rdr');if(b)b.textContent=on?'⏹️ إنهاء القراءة':'🎙️ ابدأ التسجيل';if(b)b.style.background=on?'#d63b3b':'#6d4de0'}
+function close(){try{if(rc){rc.onend=null;rc.onerror=null;rc.abort()}}catch(e){}rc=null;on=false;try{speechSynthesis.cancel()}catch(e){}if(ov){ov.remove();ov=null}}
+function finish(){
+  if(fin)return;fin=true;on=false;setBtn();
+  var r=evaluate(words,best,pool);
+  if(!r){fin=false;msg('لم أسمع صوتًا واضحًا. اضغط «ابدأ التسجيل» وأعد المحاولة.');return}
+  reply({type:'ya-read',pc:r.pc,sc:r.sc,ok:r.ok,bad:r.bad,heard:best.trim()});close()}
+function start(){
+  best='';pool=[];fin=false;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){msg('هذا المتصفح لا يدعم التعرف على الصوت.');return}
+  rc=new SR();rc.lang='en-US';rc.continuous=true;rc.interimResults=true;rc.maxAlternatives=3;
+  rc.onresult=function(e){var h='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal){best+=' '+r[0].transcript;for(var j=1;j<r.length;j++)pool.push(r[j].transcript)}else h+=' '+r[0].transcript}var d=$('rdh');if(d)d.textContent=(best+h).trim()};
+  rc.onerror=function(e){if(e.error==='no-speech'){msg('لم أسمع صوتًا. قرّب الجوال وتحدّث.');return}if(e.error==='aborted')return;on=false;setBtn();msg('تعذّر الميكروفون ('+e.error+'). اسمح بالميكروفون ثم اضغط «ابدأ التسجيل».')};
+  rc.onend=function(){if(on&&!fin){on=false;setTimeout(finish,300)}};
+  try{rc.start();on=true;setBtn();msg('🎙️ اقرأ الآن النص كاملًا، ثم اضغط «إنهاء القراءة».')}catch(e){on=false;setBtn();msg('تعذّر تشغيل الميكروفون.')}}
+function openOv(text,s){
+  close();src=s;TXT=String(text||'').slice(0,700);words=TXT.split(/\s+/).filter(Boolean);
+  ov=document.createElement('div');ov.id='rd-ov';
+  ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#f4f1ff;overflow:auto;padding:16px;font-family:system-ui,Tahoma,sans-serif;color:#2d2a4a;direction:rtl';
+  var bs='border:0;border-radius:14px;padding:12px 18px;color:#fff;font:inherit;font-weight:700;margin:4px;background:#6d4de0';
+  ov.innerHTML='<div style="max-width:640px;margin:0 auto;background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 24px #6d4de022"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">🎤 اقرأ النص بصوت عالٍ</b><button id="rdx" type="button" style="border:0;background:#eee;border-radius:50%;width:38px;height:38px;font-size:18px">✕</button></div><p id="rdm" style="background:#fff4d6;border-radius:12px;padding:10px;font-size:14px;margin:10px 0">جارٍ تشغيل الميكروفون…</p><div id="rdt" dir="ltr" style="text-align:left;font-size:22px;line-height:2.1;border:2px solid #e1dbff;border-radius:16px;padding:12px;margin:10px 0"></div><div id="rdh" dir="ltr" style="text-align:left;font-size:15px;opacity:.85;min-height:22px"></div><div style="text-align:center"><button id="rdl" type="button" style="'+bs+';background:#e8e3ff;color:#6d4de0">🔊 استمع للنص</button><button id="rdr" type="button" style="'+bs+'"></button></div></div>';
+  document.body.appendChild(ov);
+  var box=$('rdt');words.forEach(function(w){var s=document.createElement('span');s.textContent=w;s.style.cssText='display:inline-block;padding:0 5px;margin:0 2px;border-radius:8px;cursor:pointer';s.onclick=function(){speak(cw(w),.6)};box.appendChild(s);box.appendChild(document.createTextNode(' '))});
+  $('rdx').onclick=function(){reply({type:'ya-read-cancel'});close()};
+  $('rdl').onclick=function(){speak(TXT,.8)};
+  $('rdr').onclick=function(){if(on){try{rc.stop()}catch(e){}setTimeout(finish,2500)}else start()};
+  setBtn();start()}
+window.addEventListener('message',function(e){
+  var d=e.data;if(!d||d.t!=='read'||!okOrigin(e.origin))return;
+  try{e.source.postMessage({t:'read-ack'},'*')}catch(x){}
+  openOv(d.text,e.source)});
+window.__rdt={evaluate:evaluate};
+})();
+</script>
 </body>
 </html>
