@@ -29,7 +29,7 @@
 </style>
 </head>
 <body>
-<div id="splash"><img src="engoria-hero.jpg" alt="" style="width:92%;max-width:440px;height:auto;border-radius:24px"><p>Engoria</p></div>
+<div id="splash"><img src="engoria-hero.jpg" alt="" style="width:92%;max-width:440px;height:auto;border-radius:24px;opacity:0;transition:opacity .5s ease" onload="this.style.opacity=1"><p>Engoria</p></div>
 <div id="offline"><p style="font-size:20px">لا يوجد اتصال بالإنترنت</p><p>تأكد من الاتصال ثم حاول مرة أخرى</p><button onclick="location.reload()">إعادة المحاولة</button></div>
 <div id="toast"></div>
 <iframe id="app" title="Engoria" allow="clipboard-write; fullscreen; microphone"></iframe>
@@ -38,9 +38,10 @@
   var APP_URL = "https://script.google.com/macros/s/AKfycbxFxePCEmIbQO7icT0nwfCQnxKLOESMBFLTjUtByNSmqqsej0iZnmYO4m9OObffzIDfEA/exec";
 
   var frame = document.getElementById("app"), splash = document.getElementById("splash");
-  function hideSplash(){ splash.style.opacity = 0; setTimeout(function(){ splash.style.display = "none"; }, 400); }
+  var T0 = Date.now(), MIN_SPLASH = 1600, splashGone = false;
+  function hideSplash(){ if (splashGone) return; var w = MIN_SPLASH - (Date.now() - T0); if (w > 0) { setTimeout(hideSplash, w); return; } splashGone = true; splash.style.transition = "opacity .6s ease"; splash.style.opacity = 0; setTimeout(function(){ splash.style.display = "none"; }, 650); }
   if (!navigator.onLine) { document.getElementById("offline").style.display = "flex"; }
-  else { frame.onload = hideSplash; frame.src = APP_URL; setTimeout(hideSplash, 8000); }
+  else { frame.onload = function(){ setTimeout(hideSplash, 700); }; frame.src = APP_URL; setTimeout(hideSplash, 8000); }
   window.addEventListener("online", function(){ location.reload(); });
 
   // زر الرجوع في الجوال: يرجعك للصفحة السابقة داخل التطبيق، ولا يخرجك ولا يعيدك للتسجيل
