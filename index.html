@@ -134,5 +134,31 @@ window.addEventListener('message',function(e){
 window.__rdt={evaluate:evaluate};
 })();
 </script>
+<script id="offl-view">
+(function(){
+var KEY='eng_offl';
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.t!=='offl'||!d.units)return;var o=String(e.origin||'');if(!/(googleusercontent\.com|script\.google\.com)$/.test(o))return;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(x){}});
+function E(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+function say(w){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;s.speak(u)}catch(x){}}
+function spk(w){var b=E('button','margin:0 6px 0 0;padding:4px 10px;border:0;border-radius:14px;background:#FFC93C;color:#2B4C9B;font-size:14px;font-weight:bold','🔊');b.onclick=function(){say(w)};return b}
+var D=null,root=null;
+function card(bg){return E('div','background:'+(bg||'rgba(255,255,255,.12)')+';border-radius:16px;padding:14px;margin:0 0 10px;text-align:right')}
+function head(){var h=E('div','text-align:right');h.appendChild(E('div','background:#fff3cd;color:#633806;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:bold;margin:0 0 12px','📴 أنت غير متصل — هذا المحتوى المحفوظ في جوالك'+(D.at?' (آخر تحديث: '+D.at+')':'')));return h}
+function list(){root.innerHTML='';root.appendChild(head());root.appendChild(E('div','font-size:22px;font-weight:bold;margin:0 0 4px;text-align:right','📚 تعلّم من الكتاب'));root.appendChild(E('div','font-size:14px;opacity:.85;margin:0 0 12px;text-align:right','الصف '+D.g+' · الوحدات التي فتحها معلمك'));
+D.units.forEach(function(u,i){var b=E('button','display:block;width:100%;border:0;border-radius:16px;padding:14px;margin:0 0 10px;text-align:right;color:#fff;font-size:17px;font-weight:bold;background:'+(u.c||'#7a4df0'));b.textContent=(u.ic||'📘')+' Unit '+u.n+' · '+(u.ar||u.en||'');var s=E('div','font-size:13px;font-weight:normal;opacity:.9;margin-top:4px',(u.en||'')+' — الملخص · الأهداف · الكلمات');b.appendChild(s);b.onclick=function(){unit(i)};root.appendChild(b)});
+root.appendChild(E('div','background:rgba(255,255,255,.15);border-radius:14px;padding:12px;font-size:14px;margin:6px 0 0;text-align:right','🔒 الاختبارات والنتائج تحتاج اتصالًا بالإنترنت'));retry();root.scrollTop=0}
+function retry(){var b=E('button','display:block;margin:16px auto 0;padding:12px 28px;border:0;border-radius:24px;background:#FFC93C;color:#2B4C9B;font-size:17px;font-weight:bold','🔄 إعادة المحاولة');b.onclick=function(){location.reload()};root.appendChild(b)}
+function unit(i){var u=D.units[i];root.innerHTML='';var bk=E('button','padding:8px 16px;border:0;border-radius:20px;background:#fff;color:#2B4C9B;font-weight:bold;font-size:15px;margin:0 0 12px','→ رجوع');bk.onclick=list;root.appendChild(bk);
+root.appendChild(E('div','font-size:21px;font-weight:bold;margin:0 0 10px;text-align:right',(u.ic||'')+' Unit '+u.n+' · '+(u.en||'')+' — '+(u.ar||'')));
+if(u.sum&&u.sum.length){var c1=card();c1.appendChild(E('div','font-weight:bold;font-size:16px;margin:0 0 6px','📝 ملخص الوحدة'));u.sum.forEach(function(s){c1.appendChild(E('div','font-size:15px;line-height:1.7','• '+s))});root.appendChild(c1)}
+if(u.G&&u.G.length){var c2=card();c2.appendChild(E('div','font-weight:bold;font-size:16px;margin:0 0 6px','🎯 الأهداف والأمثلة'));u.G.forEach(function(g){c2.appendChild(E('div','font-size:15px;line-height:1.7;margin-top:6px','✔️ '+g.g));(g.ex||[]).forEach(function(x){var r=E('div','direction:ltr;text-align:left;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:15px');r.appendChild(spk(x[0]));r.appendChild(document.createTextNode(x[0]));r.appendChild(E('div','direction:rtl;text-align:right;font-size:13px;opacity:.85',x[1]||''));c2.appendChild(r)})});root.appendChild(c2)}
+(u.L||[]).forEach(function(l){var c3=card();c3.appendChild(E('div','font-weight:bold;font-size:16px;margin:0 0 4px',(l.ic||'📗')+' '+(l.ar||'')+(l.t?' · '+l.t:'')));if(l.S)c3.appendChild(E('div','font-size:14px;line-height:1.7;opacity:.9;margin:0 0 6px',l.S));
+if(l.W&&l.W.length){var g=E('div','display:flex;flex-wrap:wrap;gap:6px;direction:ltr');l.W.forEach(function(w){var p=E('div','background:#fff;color:#2B4C9B;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:bold');p.appendChild(spk(w[0]));p.appendChild(document.createTextNode((w[2]?w[2]+' ':'')+w[0]));p.appendChild(E('div','direction:rtl;text-align:right;font-size:12px;font-weight:normal;color:#555',w[1]||''));g.appendChild(p)});c3.appendChild(g)}root.appendChild(c3)});
+var b2=E('button','display:block;margin:10px auto 0;padding:10px 24px;border:0;border-radius:20px;background:#fff;color:#2B4C9B;font-weight:bold;font-size:15px','→ رجوع للوحدات');b2.onclick=list;root.appendChild(b2);root.scrollTop=0}
+function start(){var off=document.getElementById('offline');if(!off||getComputedStyle(off).display==='none')return;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(x){D=null}if(!D||!D.units||!D.units.length)return;
+off.style.cssText+=';justify-content:flex-start;align-items:stretch;overflow:auto;direction:rtl;padding:16px 14px 40px';root=off;list()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
