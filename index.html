@@ -137,7 +137,7 @@ window.__rdt={evaluate:evaluate};
 <script id="offl-view">
 (function(){
 var KEY='eng_offl';
-window.addEventListener('message',function(e){var d=e.data;if(!d||d.t!=='offl'||!d.units)return;var o=String(e.origin||'');if(!/(googleusercontent\.com|script\.google\.com)$/.test(o))return;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(x){}});
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.t!=='offl'||!d.units)return;var o=String(e.origin||'');if(!/(googleusercontent\.com|script\.google\.com)$/.test(o))return;try{localStorage.setItem(KEY,JSON.stringify(d));if(e.source)e.source.postMessage({t:'offl-ack'},'*')}catch(x){}});
 function E(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
 function say(w){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;s.speak(u)}catch(x){}}
 function spk(w){var b=E('button','margin:0 6px 0 0;padding:4px 10px;border:0;border-radius:14px;background:#FFC93C;color:#2B4C9B;font-size:14px;font-weight:bold','🔊');b.onclick=function(){say(w)};return b}
